@@ -1,0 +1,55 @@
+PROGRAM ZCONRAD_MB1.
+TABLES:ZCAR.
+
+DATA:IT TYPE TABLE OF ZCAR,
+      WA TYPE ZCAR,
+      WA1 TYPE ZCAR.
+*&---------------------------------------------------------------------*
+*& Module STATUS_9001 OUTPUT
+*&---------------------------------------------------------------------*
+*&
+*&---------------------------------------------------------------------*
+MODULE status_9001 OUTPUT.
+ SET PF-STATUS 'ZBUTTON'.
+* SET TITLEBAR 'xxx'.
+ENDMODULE.
+*&---------------------------------------------------------------------*
+*&      Module  USER_COMMAND_9001  INPUT
+*&---------------------------------------------------------------------*
+*       text
+*----------------------------------------------------------------------*
+MODULE user_command_9001 INPUT.
+CASE SY-UCOMM.
+  WHEN 'BACK' OR 'EXIT' OR 'CANCEL'.
+    LEAVE PROGRAM.
+
+  WHEN 'AAAA' OR 'SAVE'.
+    WA1-CARNUM = WA-CARNUM.
+    WA1-CARNAME = WA-CARNAME.
+    WA1-CARVAR = WA-CARVAR.
+    WA1-CARPRIZE = WA-CARPRIZE.
+    WA1-CARCOLOR = WA-CARCOLOR.
+
+    APPEND WA1 TO IT.
+    MODIFY ZCAR FROM TABLE IT.
+    IF SY-SUBRC = 0.
+      MESSAGE 'DATA SAVED' TYPE'S'.
+    ENDIF.
+
+    WHEN'BBBB'.
+    CLEAR WA.
+
+    WHEN 'CCCC'.
+      SELECT SINGLE * FROM ZCAR INTO WA WHERE CARNUM = WA-CARNUM.
+
+    WHEN 'DDDD'.
+      DELETE ZCAR FROM WA.
+    IF SY-SUBRC = 0.
+      MESSAGE 'DATA DELETED' TYPE'E'.
+    ENDIF.
+
+    WHEN'EEEE'.
+    CALL TRANSACTION 'SE11'.
+    ENDCASE.
+
+ENDMODULE.
